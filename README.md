@@ -24,13 +24,11 @@ A from-scratch implementation of Kociemba's two-phase algorithm in a single
   the kit baseline; the move/facelet definitions follow the competition's own
   specification.
 - **Search**: IDA* phase 1 into the `<U,D,R2,L2,F2,B2>` subgroup, then IDA*
-  phase 2 inside it. Pass 1 finds a first solution of at most 22 moves; pass 2
-  hunts shorter totals, trying totals just under the current best first, with
-  phase-1 paths ranked by their phase-2 lower bound (and, for exact totals, by
-  the gap to the target depth). Phase-1 paths are cached per cube and reused
-  across totals.
-- **Both directions**: the cube and its inverse are solved (the two-phase
-  search is not symmetric) and the shorter solution wins.
+  phase 2 inside it. Each cube is searched in 6 orientations (3 rotations of
+  the whole cube, each normal and inverted — the two-phase search is not
+  symmetric under rotation or inversion) in three deterministic node-budget
+  stages (150,000 / 1,500,000 / 4,000,000 nodes per orientation); the shortest
+  solution found across all orientations and stages wins.
 - **Budgets count search nodes only, never the wall clock**, so repeated runs
   output identical bytes. Every solution is verified by replaying it on the
   scrambled cube before it is written out.
@@ -48,15 +46,15 @@ It reads `/input/<id>/cube.txt` for `i001`..`i010` and writes
 
 ## Practice-set result (kit practice set)
 
-Score **662,272 / 1,000,000** (house baseline: 585,405), mean 20.0 moves:
+Score **700,906 / 1,000,000** (house baseline: 585,405), mean 19.1 moves:
 
 | cube | moves | cube | moves |
 | ---- | ----- | ---- | ----- |
-| i001 | 21 | i006 | 22 |
-| i002 | 20 | i007 | 22 |
-| i003 | 21 | i008 | 19 |
-| i004 | 20 | i009 | 20 |
+| i001 | 19 | i006 | 19 |
+| i002 | 20 | i007 | 20 |
+| i003 | 20 | i008 | 19 |
+| i004 | 19 | i009 | 20 |
 | i005 | 19 | i010 | 16 |
 
-Full run (tables + 10 cubes, both directions) takes about 5 s on this machine,
+Full run (tables + 10 cubes, 6 orientations) takes about 19 s on this machine,
 well inside the 60 s wall budget.
